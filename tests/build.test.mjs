@@ -23,7 +23,7 @@ test('a clean checkout builds a complete Pages artifact including assets and bot
   await run(process.execPath, [join(temporary, 'scripts/build.mjs')]);
   const output = join(temporary, 'dist');
   for (const asset of [
-    'style.css', 'app.js', 'hero-drug.svg', 'icon.svg', '.nojekyll', 'social-card-v1.jpg',
+    'style.css', 'app.js', 'hero-drug.svg', 'icon.svg', '.nojekyll', 'social-card-v2.jpg',
     'capsule.webp', 'wave.svg', 'wave-drug.svg',
     'fonts/dm-sans/dm-sans-latin-standard-normal.woff2',
     'fonts/instrument-serif/instrument-serif-latin-400-italic.woff2'
@@ -32,6 +32,10 @@ test('a clean checkout builds a complete Pages artifact including assets and bot
   }
   assert.equal((await readFile(join(output, 'CNAME'), 'utf8')).trim(), 'arewecured.com');
   const html = await readFile(join(output, 'index.html'), 'utf8');
+  const image = 'https://arewecured.com/social-card-v2.jpg';
+  for (const tag of ['property="og:image"', 'property="og:image:secure_url"', 'name="twitter:image"']) {
+    assert.ok(html.includes(`<meta ${tag} content="${image}">`), `Check social preview for ${tag}`);
+  }
   assert.doesNotMatch(html, /\{\{[A-Z_]+\}\}/);
   for (const match of html.matchAll(/(?:href|src)="([^"#][^"]*)"/g)) {
     if (match[1].startsWith('https:')) continue;

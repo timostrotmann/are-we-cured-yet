@@ -197,6 +197,6 @@ Edit the layout in `src/index.template.html` and CSS, JavaScript, or SVGs in `pu
 
 ## Link previews on X and Facebook
 
-The static HTML head includes Open Graph and X Card metadata, using the canonical URL `https://arewecured.com/`, account `@AreWeCuredYet`, and an absolute HTTPS image URL. The card image is `public/social-card-v1.jpg` (1200 × 630). Both metadata and artwork are available without JavaScript.
+The static HTML head includes Open Graph and X Card metadata, using the canonical URL `https://arewecured.com/`, account `@AreWeCuredYet`, and an absolute HTTPS image URL. The card image is `public/social-card-v2.jpg` (1200 × 630). Both metadata and artwork are available without JavaScript.
 
-The editable artwork is `src/social-card.html`; it uses `src/social-card.css` and `public/hero-drug.svg` to preserve the original artwork. Serve the repository locally, open that file in a browser, wait for its fonts and image to load, and export the 1200 × 630 artwork area as a JPEG. Update the public image and metadata together. Use a new versioned image filename when replacing the artwork so crawlers can fetch the new asset.
+The editable artwork is `src/social-card.html`; it uses the homepage styles, fonts, icon, and capsule image with a fixed layout in `src/social-card.css`. Serve the repository locally, open that file in a browser with a 1200 × 630 viewport, wait for its fonts and image to load, and export the 1200 × 630 artwork area as a JPEG. Update the public image and metadata together. Use a new versioned image filename when replacing the artwork so crawlers can fetch the new asset.
