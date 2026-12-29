@@ -27,8 +27,8 @@
   <meta name="twitter:image:alt" content="Are We Cured Yet? Big promises. Real progress? AI in medicine tracker. An orange and clear capsule holds a molecular model.">
   <link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
   <link rel="preload" href="fonts/dm-sans/dm-sans-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20261229">
-  <script src="app.js?v=20261229" defer></script>
+  <link rel="stylesheet" href="style.css?v=timeline-4">
+  <script src="app.js?v=timeline-3" defer></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
@@ -67,16 +67,22 @@
   <div class="counters">
     <article class="counter">
       <h3><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3.3 13Q-1 5 6 3.5q3.5-.7 6 2.8 2.5-3.5 6-2.8C22 4.3 24 9 20 14l-8 7-5-4.5"/><path d="M2 13h5l2-4 3.2 7 2-4h3.5"/></svg>Diseases cured with AI</h3>
-      <div class="number" id="cure-count">{{CURE_COUNT}}</div>
+      <div class="trend">
+        <div class="number" id="cure-count">{{CURE_COUNT}}</div>
+        {{CURE_HISTORY}}
+      </div>
       <a href="#cure-criteria">What qualifies as a cure? <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
     </article>
     <article class="counter drug">
       <h3><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4.6 19.4a5.4 5.4 0 0 1 0-7.6l7.2-7.2a5.4 5.4 0 0 1 7.6 7.6l-7.2 7.2a5.4 5.4 0 0 1-7.6 0ZM8.2 8.2l7.6 7.6"/></svg>Approved AI-designed drugs</h3>
-      <div class="number" id="approved-count">{{APPROVED_COUNT}}</div>
+      <div class="trend">
+        <div class="number" id="approved-count">{{APPROVED_COUNT}}</div>
+        {{APPROVED_HISTORY}}
+      </div>
       <a href="#drug-criteria">How we count drugs <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
     </article>
   </div>
-  <p class="note">These counts reflect the records in our dataset. We exclude repurposed drugs and track research news separately.</p>
+  <p class="note timeline-note">Both charts start in <time datetime="2024-10">October 2024</time>, when Dario Amodei published <a href="https://darioamodei.com/essay/machines-of-loving-grace" target="_blank" rel="noopener noreferrer"><cite>Machines of Loving Grace</cite></a>. Totals reflect our dataset and exclude repurposed drugs and research news.</p>
 </section>
 <section id="evidence" class="shell library">
   <div class="section-bar">
@@ -109,7 +115,7 @@
     <div class="definitions">
       <details id="cure-criteria" open><summary>What counts as a cure?</summary><p>A disease counts only with clinical evidence of a durable curative outcome for a defined patient population and a documented AI role in a new treatment’s discovery or design. Repurposed drugs are excluded. Symptom relief, a promising experiment, remission alone, or an approval does not automatically qualify. Zero means no qualifying record in this dataset; it is not proof that AI has had no clinical benefit.</p></details>
       <details id="drug-criteria"><summary>What counts as an approved drug?</summary><p>We count distinct newly discovered or designed active substances with an FDA-approved therapeutic indication and a documented AI contribution to discovery or molecule design. Each substance counts once. Repurposed drugs — existing medicines identified for a new use — are excluded, even when AI helped identify that use. They are not included in the approved-drug dataset or either counter. Emergency authorization, trial clearance, and breakthrough designation do not count as marketing approval.</p></details>
-      <details><summary>What do the numbers cover?</summary><p>This is a curated dataset, not a global census. There is no single comprehensive, standardized “AI-created medicines” registry. Each counted example must have inspectable evidence. The counters are calculated from the qualifying entries in the current dataset. Research news is stored separately and never increases either counter. A treatment approval does not establish a cure.</p></details>
+      <details><summary>What do the numbers cover?</summary><p>This is a curated dataset, not a global census. There is no single comprehensive, standardized “AI-created medicines” registry. Each counted example must have inspectable evidence. The counters are calculated from the qualifying entries in the current dataset. Research news is stored separately and never increases either counter. A treatment approval does not establish a cure.</p><p>We reconstruct both timelines from the current records. Each drug enters the chart on its first qualifying FDA approval date. Each disease enters once both approval and evidence of a cure have been verified. We use the record’s review date if no separate cure verification date is available.</p></details>
       <details><summary>How current is this page?</summary><p>This is a static snapshot reviewed on {{REVIEWED_DATE_LONG}}, based on the linked evidence. Each approved-drug record and news article carries its own source-review date. The two datasets are maintained separately. It does not update automatically. Counts change only when the underlying records are reviewed and the page is republished.</p></details>
     </div>
   </div>

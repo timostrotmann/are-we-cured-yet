@@ -134,6 +134,7 @@ Illustrative template only; **this does not represent a real approved drug**. Re
 | `regulatory_status` | Must be `approved`. The build rejects investigational drugs here. |
 | `approval` | FDA regulator and the actual approval date. At least one source must have `kind: regulatory`. |
 | `counts_as_cure` | Boolean editorial assessment under the cure methodology. Defaults to `false` in new records. |
+| `cure_verified_at` | Optional date of first verified cure evidence (YYYY-MM-DD). Include this for qualifying cures so a later editorial review does not shift the chart. |
 | `summary` | English explanation of the documented milestone. |
 | `sources` | Labeled HTTPS evidence, including a regulatory source. |
 
@@ -142,6 +143,8 @@ Illustrative template only; **this does not represent a real approved drug**. Re
 - **Approved AI-designed drugs:** number of distinct approved `active_substance` identifiers. Adding another indication for the same drug does not add another drug.
 - **Diseases cured with AI:** number of distinct `condition_id` values among approved records with `counts_as_cure: true`. Multiple drugs curing the same disease count as one disease.
 - News articles have no influence on either counter.
+
+The cumulative charts run from 1 October 2024 (the start of the month in which Dario Amodei published [Machines of Loving Grace](https://darioamodei.com/essay/machines-of-loving-grace)) through the approved dataset's review date. They reconstruct the history of the current records, including any earlier milestones in the opening value. Drugs enter at first qualifying FDA approval. A cure enters on the later of approval and cure verification (falling back to the record review date if no separate verification date is available). A counted milestone after the dataset review date fails the build. Dates use UTC calendar days.
 
 Do not add manual `counts`, `counts_as_approved`, or `is_repurposed` fields to source records. The build calculates counts and writes them to the downloadable `approved-drugs.json`.
 

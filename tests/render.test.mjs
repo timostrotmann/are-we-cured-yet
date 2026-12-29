@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { renderSite } from '../scripts/render.mjs';
+import { timeline } from '../scripts/timeline.mjs';
 
 const template = await readFile(new URL('../src/index.template.html', import.meta.url), 'utf8');
 const actualApproved = JSON.parse(await readFile(new URL('../data/approved-drugs.json', import.meta.url), 'utf8'));
@@ -37,6 +38,42 @@ test('news additions and changes never affect either counter', () => {
   assert.match(second.html, /0 APPROVED RECORDS/);
   assert.match(second.html, /No approved AI-designed drugs documented yet\./);
   assert.ok(second.html.includes('Research update one'));
+  assert.equal((second.html.match(/data-start="2024-10-01" data-points='\[\[0,0\]\]'/g) ?? []).length, 2);
+  const years = [...second.html.matchAll(/class="tick" [^>]+><span>([^<]+)<\/span>/g)].map(match => match[1]);
+  assert.deepEqual(years, ['2024', '2025', '2026', '2024', '2025', '2026']);
+  assert.ok(second.html.includes('href="https://darioamodei.com/essay/machines-of-loving-grace"'));
+  assert.equal((second.html.match(/d="M0 100H100"/g) ?? []).length, 2);
+  assert.doesNotMatch(second.html, /class="grid-line"/);
+});
+
+test('timelines count the first qualifying day, combining ties and carrying earlier totals forward', () => {
+  const entries = [
+    drug('later', 'A', 'x', true), drug('first', 'a', 'y'),
+    drug('other', 'B', 'x', true), drug('third', 'C', 'z', true)
+  ];
+  const dates = ['2024-10-04', '2024-09-22', '2024-10-03', '2024-10-03'];
+  entries.forEach((entry, i) => { entry.approval.date = dates[i]; });
+  entries[0].cure_verified_at = '2024-10-06';
+  entries[2].cure_verified_at = '2024-10-05';
+  entries[3].cure_verified_at = '2024-09-30';
+  const end = '2024-10-11';
+  assert.deepEqual(timeline(entries, 'drugs', end), { duration: 10, points: [[0, 1], [2, 3]] });
+  assert.deepEqual(timeline(entries, 'cures', end), { duration: 10, points: [[0, 0], [2, 1], [4, 2]] });
+  const { html } = renderSite(template, { ...approved, records: entries, reviewed_at: end }, news);
+  assert.ok(html.includes('d="M0 100H20V50H40V0H100"'));
+  assert.ok(html.includes('d="M0 75H20V25H100"'));
+});
+
+test('a later cure review does not move the approval and future events cannot leak into a chart', () => {
+  const record = drug('one', 'A', 'condition', true);
+  const end = approved.reviewed_at;
+  const { duration } = timeline([record], 'drugs', end);
+  assert.deepEqual(timeline([record], 'drugs', end).points.at(-1), [duration - 8, 1]);
+  assert.deepEqual(timeline([record], 'cures', end).points.at(-1), [duration, 1]);
+  record.cure_verified_at = '2026-10-29';
+  assert.throws(() => renderSite(template, { ...approved, records: [record] }, news), /later than/);
+  record.cure_verified_at = '2026-02-30';
+  assert.throws(() => renderSite(template, { ...approved, records: [record] }, news), /valid date/);
 });
 
 test('approved drugs and diseases are deduplicated across indications', () => {

@@ -1,3 +1,5 @@
+import { renderTimeline } from './timeline.mjs';
+
 const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 }[char]));
@@ -44,6 +46,7 @@ export function validateDataset(data) {
     if ('counts_as_approved' in record) throw new Error('Approval eligibility is derived from regulatory_status and approval.');
     if (record.regulatory_status !== 'approved') throw new Error(`${record.id}: only approved drugs belong in the approved-drugs dataset. Use news.json for research updates.`);
     if (typeof record.counts_as_cure !== 'boolean') throw new Error(`${record.id}.counts_as_cure must be boolean.`);
+    if ('cure_verified_at' in record) requireDate(record.cure_verified_at, `${record.id}.cure_verified_at`);
     validateSources(record.sources, record.id);
     if (record.approval?.regulator !== 'FDA') throw new Error(`${record.id} needs an FDA approval to count in this dataset.`);
     requireDate(record.approval.date, `${record.id}.approval.date`);
@@ -108,6 +111,8 @@ export function renderSite(template, data, news) {
     REVIEWED_DATE_SHORT: escapeHtml(formatDate(data.reviewed_at, 'short')),
     REVIEWED_DATE_LONG: escapeHtml(formatDate(data.reviewed_at, 'long')),
     CURE_COUNT: String(counts.documented_disease_cures),
+    CURE_HISTORY: renderTimeline(data.records, 'cures', data.reviewed_at),
+    APPROVED_HISTORY: renderTimeline(data.records, 'drugs', data.reviewed_at),
     APPROVED_COUNT: String(counts.documented_approved_novel_ai_designed_active_substances),
     RECORD_COUNT: String(data.records.length),
     RECORD_COUNT_TEXT: `${data.records.length} APPROVED RECORD${data.records.length === 1 ? '' : 'S'}`,
