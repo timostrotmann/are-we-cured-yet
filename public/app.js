@@ -2,7 +2,7 @@
 const header = document.querySelector('header');
 const menuToggle = header.querySelector('.menu-toggle');
 const navigation = document.getElementById('primary-navigation');
-const mobileMenu = window.matchMedia('(max-width: 650px)');
+const mobileMenu = window.matchMedia('(max-width: 820px)');
 const setMenuOpen = (open, returnFocus = false) => {
   header.classList.toggle('menu-open', open);
   menuToggle.setAttribute('aria-expanded', String(open));
@@ -25,3 +25,14 @@ document.addEventListener('focusin', event => {
   if (!header.contains(event.target)) setMenuOpen(false);
 });
 mobileMenu.addEventListener('change', () => setMenuOpen(false));
+
+// Reveal the linked definition before the browser scrolls to it.
+function showDefinition(hash) {
+  const definition = document.getElementById(hash.slice(1));
+  if (definition instanceof HTMLDetailsElement) definition.open = true;
+}
+document.querySelectorAll('.counter a').forEach(link => {
+  link.addEventListener('click', () => showDefinition(link.hash));
+});
+window.addEventListener('hashchange', () => showDefinition(location.hash));
+showDefinition(location.hash);

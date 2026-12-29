@@ -22,7 +22,12 @@ test('a clean checkout builds a complete Pages artifact including assets and bot
   await assert.rejects(access(join(temporary, 'dist')));
   await run(process.execPath, [join(temporary, 'scripts/build.mjs')]);
   const output = join(temporary, 'dist');
-  for (const asset of ['style.css', 'app.js', 'hero-drug.svg', 'icon.svg', '.nojekyll', 'social-card-v1.jpg']) {
+  for (const asset of [
+    'style.css', 'app.js', 'hero-drug.svg', 'icon.svg', '.nojekyll', 'social-card-v1.jpg',
+    'capsule.webp', 'wave.svg', 'wave-drug.svg',
+    'fonts/dm-sans/dm-sans-latin-standard-normal.woff2',
+    'fonts/instrument-serif/instrument-serif-latin-400-italic.woff2'
+  ]) {
     assert.deepEqual(await readFile(join(output, asset)), await readFile(new URL(`public/${asset}`, project)));
   }
   assert.equal((await readFile(join(output, 'CNAME'), 'utf8')).trim(), 'arewecured.com');
