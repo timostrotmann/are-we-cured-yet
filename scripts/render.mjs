@@ -117,12 +117,12 @@ export function renderSite(template, data, news) {
     RECORD_COUNT: String(data.records.length),
     RECORD_COUNT_TEXT: `${data.records.length} APPROVED RECORD${data.records.length === 1 ? '' : 'S'}`,
     EVIDENCE_RECORDS: data.records.map(renderRecord).join('\n'),
-    EMPTY_HIDDEN: data.records.length ? ' hidden' : '',
-    EMPTY_TEXT: 'No approved AI-designed drugs documented yet.',
     NEWS_ARTICLES: sortedNews.slice(0, 3).map(renderNewsArticle).join('\n'),
     NEWS_EMPTY_HIDDEN: news.articles.length ? ' hidden' : ''
   };
-  const html = template.replace(/\{\{([A-Z_]+)\}\}/g, (_, key) => {
+  const page = template.replace(/\{\{#APPROVED_DRUGS\}\}([\s\S]*?)\{\{\/APPROVED_DRUGS\}\}/g,
+    (_, block) => data.records.length ? block : '');
+  const html = page.replace(/\{\{([A-Z_]+)\}\}/g, (_, key) => {
     if (!(key in tokens)) throw new Error(`Unknown template token: ${key}`);
     return tokens[key];
   });

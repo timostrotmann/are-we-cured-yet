@@ -23,9 +23,9 @@ test('production datasets render into separate sections and downloads', () => {
   assert.equal((html.match(/data-news-id=/g) ?? []).length, Math.min(3, actualNews.articles.length));
   assert.equal(approvedDataset.records.length, actualApproved.records.length);
   assert.equal(newsDataset.articles.length, actualNews.articles.length);
-  assert.ok(html.includes('href="approved-drugs.json"'));
+  assert.equal(html.includes('href="approved-drugs.json"'), actualApproved.records.length > 0);
   assert.ok(html.includes('href="news.json"'));
-  assert.doesNotMatch(html, /\{\{[A-Z_]+\}\}/);
+  assert.doesNotMatch(html, /\{\{[#/]?[A-Z_]+\}\}/);
 });
 
 test('news additions and changes never affect either counter', () => {
@@ -35,8 +35,7 @@ test('news additions and changes never affect either counter', () => {
   assert.deepEqual(second.approvedDataset.counts, first.approvedDataset.counts);
   assert.match(second.html, /id="cure-count">0<\/div>/);
   assert.match(second.html, /id="approved-count">0<\/div>/);
-  assert.match(second.html, /0 APPROVED RECORDS/);
-  assert.match(second.html, /No approved AI-designed drugs documented yet\./);
+  assert.doesNotMatch(second.html, /href="#evidence"|id="evidence"|approved-drugs\.json|0 APPROVED RECORDS|No approved AI-designed drugs/);
   assert.ok(second.html.includes('Research update one'));
   assert.equal((second.html.match(/data-start="2024-10-01" data-points='\[\[0,0\]\]'/g) ?? []).length, 2);
   const years = [...second.html.matchAll(/class="tick" [^>]+><span>([^<]+)<\/span>/g)].map(match => match[1]);
@@ -106,9 +105,19 @@ test('JSON text, source labels and review dates flow into generated HTML', () =>
   for (const value of ['Edited drug', 'A revised drug summary.', 'Edited headline', 'A revised news summary.', 'Edited source label', '29 Oct 2026', '29 October 2026', '7 Jul 2026']) assert.ok(html.includes(value));
 });
 
-test('empty datasets provide independent empty states', () => {
+test('the first approval adds the section, download and navigation link even without a cure', () => {
+  const { html } = renderSite(template, { ...approved, records: [drug('first', 'Example', 'a')] }, news);
+  assert.match(html, /href="#evidence">Approved drugs/);
+  assert.match(html, /<section id="evidence"/);
+  assert.match(html, /href="approved-drugs\.json" download/);
+  assert.match(html, />1 APPROVED RECORD<\/p>/);
+  assert.match(html, /data-record-id="first"/);
+  assert.doesNotMatch(html, /\{\{[#/]?[A-Z_]+\}\}/);
+});
+
+test('empty datasets keep the news empty state and omit the approved drugs section', () => {
   const { html } = renderSite(template, approved, news);
-  assert.match(html, /id="evidence-empty" class="evidence-empty" role="status">/);
+  assert.doesNotMatch(html, /#evidence|id="evidence"|approved-drugs\.json/);
   assert.match(html, /class="news-empty">/);
   assert.doesNotMatch(html, /data-record-id=|data-news-id=/);
 });

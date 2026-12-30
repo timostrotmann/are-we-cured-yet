@@ -40,7 +40,9 @@
     </button>
     <nav id="primary-navigation" aria-label="Main navigation">
       <a href="#tracker">The numbers</a>
+{{#APPROVED_DRUGS}}
       <a href="#evidence">Approved drugs</a>
+{{/APPROVED_DRUGS}}
       <a href="#news">Research news</a>
       <a class="method-link" href="#methodology"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>How we count</a>
     </nav>
@@ -84,6 +86,7 @@
   </div>
   <p class="note timeline-note">Both charts start in <time datetime="2024-10">October 2024</time>, when Dario Amodei published <a href="https://darioamodei.com/essay/machines-of-loving-grace" target="_blank" rel="noopener noreferrer"><cite>Machines of Loving Grace</cite></a>. Totals reflect our dataset and exclude repurposed drugs and research news.</p>
 </section>
+{{#APPROVED_DRUGS}}
 <section id="evidence" class="shell library">
   <div class="section-bar">
     <h2>Approved drugs</h2>
@@ -93,10 +96,10 @@
   <div class="record-list">
     <p id="record-count" class="eyebrow">{{RECORD_COUNT_TEXT}}</p>
 {{EVIDENCE_RECORDS}}
-    <p id="evidence-empty" class="evidence-empty" role="status"{{EMPTY_HIDDEN}}>{{EMPTY_TEXT}}</p>
   </div>
   <p class="note">We verify regulatory approval separately from developers’ claims about AI. Our dataset covers a selection of medicines.</p>
 </section>
+{{/APPROVED_DRUGS}}
 <section id="news" class="shell library">
   <div class="section-bar">
     <h2>Research news</h2>

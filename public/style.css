@@ -240,7 +240,6 @@ h2 { font-size: clamp(32px, 2.85vw, 42px); font-weight: 630; line-height: 1.15; 
   overflow-wrap: anywhere;
 }
 .record-list .eyebrow, .tag { color: #29634c }
-.evidence-empty { font-weight: 500; font-size: 21px; letter-spacing: -.03em; margin-top: 10px }
 .evidence-row, .news-row { display: grid; align-items: start; gap: 30px }
 .evidence-row { margin-top: 25px; padding-top: 25px; border-top: 1px solid var(--line); grid-template-columns: 35px 2fr 3fr }
 .record-index { color: var(--muted) }
